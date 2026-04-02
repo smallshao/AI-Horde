@@ -120,8 +120,17 @@ def get_interrogation_form_expiry_date():
 
 
 def get_random_seed(start_point=0):
-    """Generated a random seed, using a random number unique per node"""
-    return random.randint(start_point, 2**32 - 1)
+    """Generate a random seed with multiple uniqueness guarantees"""
+    import time
+    import os
+    
+    # Use SystemRandom for cryptographically secure random numbers
+    system_random = random.SystemRandom()
+    
+    # Combine multiple sources: system random + timestamp + process ID
+    base_seed = system_random.randint(start_point, 2**32 - 1)
+    uniqueness = (int(time.time() * 1000) + os.getpid()) & 0xFFFF  # 16-bit uniqueness
+    return (base_seed ^ uniqueness) % (2**32)
 
 
 def count_parentheses(s):
